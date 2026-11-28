@@ -1,0 +1,20 @@
+{
+  "name": "@travelx/contracts",
+  "version": "1.0.0",
+  "description": "Shared API contracts, schemas, domain invariants and event definitions for TravelX",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.0"
+  }
+}
+

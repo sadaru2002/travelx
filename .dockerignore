@@ -1,0 +1,12 @@
+# Do not ship local dependencies, build outputs, or secrets into Docker contexts.
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+**/.git
+**/coverage
+**/.vite
+**/.DS_Store
+**/*.log

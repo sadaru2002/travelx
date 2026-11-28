@@ -1,0 +1,36 @@
+name: TravelX CI
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    name: Build, Lint & Test Microservices
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: 'npm'
+          cache-dependency-path: package.json
+
+      - name: Install Monorepo Dependencies
+        run: npm ci
+
+      - name: Build Shared Contracts
+        run: npm run build -w @travelx/contracts
+
+      - name: Typecheck Workspaces
+        run: npm run typecheck
+
+      - name: Run Domain & Service Unit Tests
+        run: npm run test
+

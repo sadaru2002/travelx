@@ -1,0 +1,121 @@
+version: '3.8'
+
+services:
+  # ==============================================================
+  # API GATEWAY (Reverse Proxy, Security & Rate Limiting)
+  # ==============================================================
+  api-gateway:
+    build:
+      context: .
+      dockerfile: backend/api-gateway/Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - MONGO_URI=${MONGO_URI}
+      - JWT_SECRET=${JWT_SECRET}
+      - SERVICE_KEY=${SERVICE_KEY}
+      - COOKIE_SECURE=${COOKIE_SECURE:-false}
+      - AUTH_URL=http://auth-service:4001
+      - TOUR_URL=http://tour-service:4002
+      - AVAILABILITY_URL=http://availability-service:4003
+      - BOOKING_URL=http://booking-service:4004
+      - NOTIFICATION_URL=http://notification-service:4005
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:5173}
+    depends_on:
+      - auth-service
+      - tour-service
+      - availability-service
+      - booking-service
+      - notification-service
+
+  # ==============================================================
+  # AUTH SERVICE (User Accounts, Roles & Operator Approvals)
+  # ==============================================================
+  auth-service:
+    build:
+      context: .
+      dockerfile: backend/auth-service/Dockerfile
+    expose:
+      - "4001"
+    environment:
+      - PORT=4001
+      - MONGO_URI=${MONGO_URI}
+      - JWT_SECRET=${JWT_SECRET}
+      - SERVICE_KEY=${SERVICE_KEY}
+
+  # ==============================================================
+  # TOUR SERVICE (Catalog, Listings & Search)
+  # ==============================================================
+  tour-service:
+    build:
+      context: .
+      dockerfile: backend/tour-service/Dockerfile
+    expose:
+      - "4002"
+    environment:
+      - PORT=4002
+      - MONGO_URI=${MONGO_URI}
+      - SERVICE_KEY=${SERVICE_KEY}
+      - AUTH_URL=http://auth-service:4001
+      - AVAILABILITY_URL=http://availability-service:4003
+
+  # ==============================================================
+  # AVAILABILITY SERVICE (Departures, Capacities & Seat Holds)
+  # ==============================================================
+  availability-service:
+    build:
+      context: .
+      dockerfile: backend/availability-service/Dockerfile
+    expose:
+      - "4003"
+    environment:
+      - PORT=4003
+      - MONGO_URI=${MONGO_URI}
+      - SERVICE_KEY=${SERVICE_KEY}
+      - TOUR_URL=http://tour-service:4002
+      - HOLD_MINUTES=30
+
+  # ==============================================================
+  # BOOKING SERVICE (Reservations, Lifecycle & Outbox)
+  # ==============================================================
+  booking-service:
+    build:
+      context: .
+      dockerfile: backend/booking-service/Dockerfile
+    expose:
+      - "4004"
+    environment:
+      - PORT=4004
+      - MONGO_URI=${MONGO_URI}
+      - SERVICE_KEY=${SERVICE_KEY}
+      - TOUR_URL=http://tour-service:4002
+      - AVAILABILITY_URL=http://availability-service:4003
+      - NOTIFICATION_URL=http://notification-service:4005
+
+  # ==============================================================
+  # NOTIFICATION SERVICE (In-App Alerts & Message Handling)
+  # ==============================================================
+  notification-service:
+    build:
+      context: .
+      dockerfile: backend/notification-service/Dockerfile
+    expose:
+      - "4005"
+    environment:
+      - PORT=4005
+      - MONGO_URI=${MONGO_URI}
+      - SERVICE_KEY=${SERVICE_KEY}
+
+  # ==============================================================
+  # FRONTEND (React + Vite Web App)
+  # ==============================================================
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - api-gateway
+

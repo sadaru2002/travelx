@@ -1,0 +1,41 @@
+{
+  "name": "travelx",
+  "version": "1.0.0",
+  "description": "TravelX — Multi-Operator Tour Booking Platform (Microservices Architecture)",
+  "private": true,
+  "workspaces": [
+    "shared/contracts",
+    "backend/api-gateway",
+    "backend/auth-service",
+    "backend/tour-service",
+    "backend/availability-service",
+    "backend/booking-service",
+    "backend/notification-service",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @travelx/contracts && concurrently -k -n WEB,GATEWAY,AUTH,TOUR,AVAIL,BOOK,NOTIF -c cyan,blue,green,magenta,yellow,red,white \"npm run dev -w @travelx/frontend\" \"npm run dev -w @travelx/api-gateway\" \"npm run dev -w @travelx/auth-service\" \"npm run dev -w @travelx/tour-service\" \"npm run dev -w @travelx/availability-service\" \"npm run dev -w @travelx/booking-service\" \"npm run dev -w @travelx/notification-service\"",
+    "build": "npm run build -w @travelx/contracts && npm run build --workspaces --if-present",
+    "typecheck": "npm run build -w @travelx/contracts && npm run typecheck --workspaces --if-present",
+    "test": "npm run build -w @travelx/contracts && vitest run shared backend",
+    "test:watch": "vitest shared backend",
+    "seed:admin": "npm run seed:admin -w @travelx/auth-service",
+    "test:smoke": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.0",
+    "@types/node": "^22.0.0"
+  },
+  "keywords": [
+    "microservices",
+    "mern",
+    "tour-booking",
+    "distributed-systems",
+    "event-driven"
+  ],
+  "author": "A.T.L. Sandaruwan, R.A.H.G. Ranasingha, P.L.C. Madhushan (ITS4243)",
+  "license": "ISC"
+}
