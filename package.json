@@ -20,6 +20,7 @@
     "test": "npm run build -w @travelx/contracts && vitest run shared backend",
     "test:watch": "vitest shared backend",
     "seed:admin": "npm run seed:admin -w @travelx/auth-service",
+    "seed:demo": "npm run build -w @travelx/contracts && tsx scripts/seed-demo.ts",
     "test:smoke": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "devDependencies": {

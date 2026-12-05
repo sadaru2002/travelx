@@ -3,6 +3,8 @@ import {
   RegisterSchema,
   LoginSchema,
   CreateTourSchema,
+  MAX_TOUR_IMAGE_BYTES,
+  UpdateTourSchema,
   CreateBookingSchema
 } from '../src/schemas.js';
 
@@ -37,6 +39,19 @@ describe('Shared Schemas Validation', () => {
       currency: 'LKR'
     });
     expect(valid.success).toBe(true);
+  });
+
+  it('accepts raster data URLs on tour updates and rejects oversized or mislabeled data', () => {
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aRYQAAAAASUVORK5CYII=';
+    const imageDataUrl = `data:image/png;base64,${png}`;
+    expect(UpdateTourSchema.parse({ imageDataUrl })).toEqual({ imageDataUrl });
+    expect(UpdateTourSchema.parse({ imageDataUrl: null })).toEqual({ imageDataUrl: null });
+    expect(UpdateTourSchema.safeParse({ imageDataUrl: `data:image/svg+xml;base64,${png}` }).success).toBe(false);
+    expect(UpdateTourSchema.safeParse({ imageDataUrl: `data:image/jpeg;base64,${png}` }).success).toBe(false);
+
+    const file = Buffer.alloc(MAX_TOUR_IMAGE_BYTES + 1);
+    Buffer.from(png, 'base64').copy(file);
+    expect(UpdateTourSchema.safeParse({ imageDataUrl: `data:image/png;base64,${file.toString('base64')}` }).success).toBe(false);
   });
 
   it('validates booking creation payload with UUID idempotency key', () => {

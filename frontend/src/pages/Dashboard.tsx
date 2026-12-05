@@ -23,7 +23,17 @@ import { InlineError } from '../components/InlineError.js';
 import { Modal } from '../components/Modal.js';
 import { HoldTimer } from '../features/booking/HoldTimer.js';
 import { CATEGORIES } from '../utils/constants.js';
+import { MAX_TOUR_IMAGE_BYTES, TOUR_IMAGE_MIME_TYPES } from '@travelx/contracts';
 import type { TourDTO, DepartureDTO, BookingDTO, UserDTO, CreateTourInput, TourCategory } from '@travelx/contracts';
+
+function readTourImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Could not read the tour photo. Choose the file again.'));
+    reader.readAsDataURL(file);
+  });
+}
 
 export const Dashboard: React.FC = () => {
   const { user, refreshUser } = useAuth();
@@ -81,7 +91,13 @@ export const Dashboard: React.FC = () => {
 
   // Mutations
   const createTourMutation = useMutation({
-    mutationFn: () => tourService.createTour(tourForm),
+    mutationFn: async (photo: File | null) => {
+      if (!photo || photo.size === 0 || photo.size > MAX_TOUR_IMAGE_BYTES || !TOUR_IMAGE_MIME_TYPES.some((type) => type === photo.type)) {
+        throw new Error('Choose a JPEG, PNG, or WebP image up to 512 KB.');
+      }
+      const imageDataUrl = await readTourImage(photo);
+      return tourService.createTour({ ...tourForm, imageDataUrl });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['operator-tours'] });
       setIsCreateTourOpen(false);
@@ -496,7 +512,8 @@ export const Dashboard: React.FC = () => {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            createTourMutation.mutate();
+            const file = new FormData(e.currentTarget).get('tourPhoto');
+            createTourMutation.mutate(file instanceof File && file.name ? file : null);
           }}
           style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
         >
@@ -604,6 +621,12 @@ export const Dashboard: React.FC = () => {
               onChange={(e) => setTourForm({ ...tourForm, description: e.target.value })}
               style={{ width: '100%', padding: '0.65rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', fontFamily: 'inherit' }}
             />
+          </div>
+
+          <div>
+            <label htmlFor="tour-photo" className="tour-photo-label">Tour photo</label>
+            <input id="tour-photo" name="tourPhoto" type="file" required accept={TOUR_IMAGE_MIME_TYPES.join(',')} aria-describedby="tour-photo-hint" />
+            <small id="tour-photo-hint" className="tour-photo-hint">JPEG, PNG, or WebP up to 512 KB.</small>
           </div>
 
           {createTourMutation.isError && (

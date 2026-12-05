@@ -16,6 +16,7 @@
       "destination": "Yala",
       "meetingLocation": "Yala Gate 1",
       "description": "Spot leopards and elephants on this morning drive.",
+      "imageDataUrl": null,
       "category": "Safari",
       "durationHours": 4,
       "price": 15000,
@@ -37,6 +38,7 @@
 ### 4. Create Tour
 - **POST** `/operator/tours`
 - **Access:** Operator only (Must be approved by administrator)
+- `imageDataUrl` accepts a base64 data URL for a JPEG, PNG, or WebP image of up to 512 KiB. The API accepts an omitted value or `null` for tours without an uploaded photo. Tour responses include the saved data URL or `null`.
 - **Body:**
 ```json
 {
@@ -57,4 +59,9 @@
 ### 6. Internal Tour Lookup
 - **GET** `/internal/tours/:id`
 - **Access:** Internal Service Key
+
+### 7. Update Tour
+- **PATCH** `/operator/tours/:id`
+- **Access:** Operator who owns the tour
+- Include `imageDataUrl` to replace the photo, send `null` to clear it, or omit the field to keep the saved photo.
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, Heart } from 'lucide-react';
+import { Compass } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
@@ -16,7 +16,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div style={{ fontSize: '0.825rem', color: 'var(--color-muted)', textAlign: 'right' }}>
-          <div>Group Members: A.T.L. Sandaruwan, R.A.H.G. Ranasingha, P.L.C. Madhushan</div>
+          <div><a href="/photos/credits.html">Photo credits</a></div>
           <div>MERN Microservices Architecture (MongoDB • Express • React • Node.js)</div>
         </div>
       </div>

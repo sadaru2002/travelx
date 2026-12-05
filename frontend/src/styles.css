@@ -573,7 +573,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .hero-trust span { gap: .45rem; }
 .hero-trust svg { color: #a8e5cc; }
 .hero-visual { height: clamp(340px, 36vw, 460px); position: relative; border-radius: 180px 180px 26px 26px; padding: 8px; border: 1px solid rgba(255,255,255,.24); box-shadow: 0 28px 75px rgba(0,0,0,.22); transform: rotate(2deg); }
-.hero-visual-scene { border-radius: 172px 172px 21px 21px; width: 100%; height: 100%; background: url('/scenes/hiking.svg') center/cover no-repeat; filter: saturate(.93); }
+.hero-visual-scene { border-radius: 172px 172px 21px 21px; width: 100%; height: 100%; background: url('/photos/hiking.jpg') center/cover no-repeat; filter: saturate(.93); }
 .hero-visual-caption { position: absolute; bottom: 32px; left: -43px; background: #fff; border-radius: 16px; padding: 1rem 1.1rem; display: flex; gap: .8rem; align-items: center; box-shadow: var(--shadow-lg); color: var(--color-darker); transform: rotate(-2deg); }
 .hero-visual-marker { width: 43px; height: 43px; border-radius: 13px; background: #e8f4f1; color: var(--color-brand); display: grid; place-items: center; }
 .hero-visual-caption strong, .hero-visual-caption small { display: block; }
@@ -601,13 +601,11 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .tour-grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.3rem; margin-bottom: 1.5rem; }
 .tour-card { border: 1px solid #e1eae8; border-radius: 19px; box-shadow: 0 6px 25px rgba(18,60,65,.045); overflow: hidden; }
 .tour-card:hover { transform: translateY(-5px); box-shadow: 0 17px 39px rgba(18,60,65,.11); }
-.tour-card-scene { height: 192px; display: flex; justify-content: space-between; align-items: flex-start; text-decoration: none; padding: 1.1rem; background: url('/scenes/other.svg') center / cover no-repeat; }
-.scene-safari { background-image: url('/scenes/safari.svg'); }
-.scene-hiking { background-image: url('/scenes/hiking.svg'); }
-.scene-culture { background-image: url('/scenes/culture.svg'); }
-.scene-city { background-image: url('/scenes/city.svg'); }
-.scene-water { background-image: url('/scenes/water.svg'); }
-.scene-adventure { background-image: url('/scenes/adventure.svg'); }
+.tour-card-scene { position: relative; isolation: isolate; height: 192px; display: flex; justify-content: space-between; align-items: flex-start; text-decoration: none; padding: 1.1rem; background: var(--color-brand-light); }
+.tour-card-image { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.tour-detail-image { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-lg); margin-bottom: 1.5rem; }
+.tour-photo-label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .25rem; }
+.tour-photo-hint { display: block; color: var(--color-muted); margin-top: .25rem; }
 .tour-card-scene .tour-badge { padding: .45rem .75rem; background: rgba(255,255,255,.92); color: #1e4b51; text-transform: none; font-size: .74rem; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 .card-arrow { background: white; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 100%; color: #16424b; }
 .tour-card-body { padding: 1.3rem 1.4rem 1.1rem; }

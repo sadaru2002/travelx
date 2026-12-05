@@ -7,6 +7,9 @@ export function createApp(): Express {
   const app = express();
 
   app.disable('x-powered-by');
+  const tourJson = express.json({ limit: '750kb' });
+  app.post('/operator/tours', tourJson);
+  app.patch('/operator/tours/:id', tourJson);
   app.use(express.json({ limit: '30kb' }));
 
   // Health check

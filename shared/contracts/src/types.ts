@@ -25,6 +25,7 @@ export interface TourDTO {
   destination: string;
   meetingLocation: string;
   description: string;
+  imageDataUrl?: string | null;
   category: TourCategory;
   durationHours: number;
   price: number;

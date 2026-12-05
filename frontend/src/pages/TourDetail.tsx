@@ -9,6 +9,7 @@ import { formatCurrency, formatDate } from '../utils/formatters.js';
 import { LoadingSpinner } from '../components/LoadingSpinner.js';
 import { InlineError } from '../components/InlineError.js';
 import { Modal } from '../components/Modal.js';
+import { TourImage } from '../components/TourImage.js';
 import { SeatSelector } from '../features/booking/SeatSelector.js';
 import { HoldTimer } from '../features/booking/HoldTimer.js';
 import type { DepartureDTO, BookingDTO } from '@travelx/contracts';
@@ -94,6 +95,7 @@ export const TourDetail: React.FC = () => {
       <div className="tour-detail-grid">
         {/* Left Column: Tour Description */}
         <div>
+          <TourImage tour={tour} className="tour-detail-image" />
           <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '0.75rem' }}>
             <span className="tour-badge">{tour.category}</span>
             <span style={{ fontSize: '0.875rem', color: 'var(--color-muted)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>

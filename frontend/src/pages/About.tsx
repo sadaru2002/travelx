@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers, ShieldCheck, Database, Server, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Database, RefreshCw } from 'lucide-react';
 
 export const About: React.FC = () => {
   return (
@@ -13,25 +13,6 @@ export const About: React.FC = () => {
           Academic prototype implementation of a multi-operator tour reservation platform with
           decoupled microservices, atomic seat holds, and transactional outbox event delivery.
         </p>
-      </div>
-
-      {/* Group Members Card */}
-      <div style={{ background: '#ffffff', borderRadius: 'var(--radius-lg)', padding: '2rem', border: '1px solid var(--color-border)', marginBottom: '2.5rem', boxShadow: 'var(--shadow-sm)' }}>
-        <h3 style={{ marginBottom: '1rem' }}>Project Authors & Group Members</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
-          <div style={{ padding: '1rem', background: 'var(--color-brand-light)', borderRadius: 'var(--radius-md)' }}>
-            <strong>A.T.L. Sandaruwan</strong>
-            <div style={{ fontSize: '0.85rem', color: 'var(--color-brand)' }}>Student ID: ICT/22/919</div>
-          </div>
-          <div style={{ padding: '1rem', background: 'var(--color-brand-light)', borderRadius: 'var(--radius-md)' }}>
-            <strong>R.A.H.G. Ranasingha</strong>
-            <div style={{ fontSize: '0.85rem', color: 'var(--color-brand)' }}>Student ID: ICT/22/905</div>
-          </div>
-          <div style={{ padding: '1rem', background: 'var(--color-brand-light)', borderRadius: 'var(--radius-md)' }}>
-            <strong>P.L.C. Madhushan</strong>
-            <div style={{ fontSize: '0.85rem', color: 'var(--color-brand)' }}>Student ID: ICT/22/877</div>
-          </div>
-        </div>
       </div>
 
       {/* 5 Core Business Scenarios */}

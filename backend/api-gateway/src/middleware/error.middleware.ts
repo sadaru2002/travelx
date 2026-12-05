@@ -9,6 +9,11 @@ export const errorHandler: ErrorRequestHandler = (
 ): void => {
   if (res.headersSent) return;
 
+  if ((err as { type?: string } | null)?.type === 'entity.too.large') {
+    res.status(413).json({ error: 'Request body is too large', code: 'PAYLOAD_TOO_LARGE' });
+    return;
+  }
+
   if (err instanceof ApiError) {
     res.status(err.status).json({
       error: err.message,

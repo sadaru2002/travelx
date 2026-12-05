@@ -14,6 +14,9 @@ export function createApp(): Express {
   // Security & parsing middleware
   app.use(helmetMiddleware);
   app.use(corsMiddleware);
+  const tourJson = express.json({ limit: '750kb' });
+  app.post('/api/operator/tours', tourJson);
+  app.patch('/api/operator/tours/:id', tourJson);
   app.use(express.json({ limit: '40kb' }));
   app.use(cookieParser());
   app.use(csrfProtection);

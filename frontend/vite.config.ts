@@ -5,6 +5,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
     plugins: [react()],
+    optimizeDeps: { include: ['@travelx/contracts'] },
+    build: {
+      commonjsOptions: { include: [/node_modules/, /\/shared\/contracts\/dist\//] }
+    },
     server: {
       port: 5173,
       proxy: {

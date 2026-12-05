@@ -13,11 +13,35 @@ export const LoginSchema = z.object({
   password: z.string().min(1, 'Password is required')
 });
 
+export const MAX_TOUR_IMAGE_BYTES = 512 * 1024;
+export const TOUR_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+
+function isTourImageDataUrl(value: string): boolean {
+  if (value.length > 4 * Math.ceil(MAX_TOUR_IMAGE_BYTES / 3) + 'data:image/jpeg;base64,'.length) return false;
+
+  const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  if (!match) return false;
+
+  const [, format, base64] = match;
+  const padding = base64.length - base64.replace(/=+$/, '').length;
+  if (base64.length % 4 !== 0 || base64.length * 3 / 4 - padding > MAX_TOUR_IMAGE_BYTES) return false;
+
+  const header = atob(base64.slice(0, 16));
+  if (format === 'jpeg') return header.startsWith('\xff\xd8\xff');
+  if (format === 'png') return header.startsWith('\x89PNG\r\n\x1a\n');
+  return header.startsWith('RIFF') && header.slice(8, 12) === 'WEBP';
+}
+
+export const TourImageDataUrlSchema = z.string().refine(isTourImageDataUrl, {
+  message: 'Use a valid JPEG, PNG, or WebP image up to 512 KB'
+});
+
 export const CreateTourSchema = z.object({
   title: z.string().trim().min(5, 'Title must be at least 5 characters').max(120),
   destination: z.string().trim().min(2, 'Destination must be at least 2 characters').max(100),
   meetingLocation: z.string().trim().min(2, 'Meeting location must be at least 2 characters').max(160),
   description: z.string().trim().min(20, 'Description must be at least 20 characters').max(2000),
+  imageDataUrl: TourImageDataUrlSchema.nullable().optional(),
   category: z.enum(TOUR_CATEGORIES),
   durationHours: z.number().min(0.5, 'Duration must be at least 30 minutes').max(240),
   price: z.number().min(0, 'Price cannot be negative'),

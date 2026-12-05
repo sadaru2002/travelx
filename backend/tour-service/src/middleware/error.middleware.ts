@@ -19,6 +19,10 @@ export const errorHandler: ErrorRequestHandler = (
   }
 
   const issue = err as { name?: string; type?: string; status?: number; message?: string } | null;
+  if (issue?.type === 'entity.too.large') {
+    res.status(413).json({ error: 'Request body is too large', code: 'PAYLOAD_TOO_LARGE' });
+    return;
+  }
   if (issue?.name === 'CastError' || issue?.name === 'ValidationError' ||
     (err instanceof SyntaxError && issue?.status === 400)) {
     res.status(400).json({ error: 'Invalid request data or resource identifier', code: 'BAD_REQUEST' });

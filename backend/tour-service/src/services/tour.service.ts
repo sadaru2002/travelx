@@ -16,6 +16,7 @@ export class TourService {
       destination: tour.destination,
       meetingLocation: tour.meetingLocation,
       description: tour.description,
+      imageDataUrl: tour.imageDataUrl ?? null,
       category: tour.category,
       durationHours: tour.durationHours,
       price: tour.price,

@@ -1,5 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { TourCategory, TOUR_CATEGORIES } from '@travelx/contracts';
+import { TourCategory, TOUR_CATEGORIES, TourImageDataUrlSchema } from '@travelx/contracts';
 
 export interface ITour extends Document {
   operatorId: string;
@@ -7,6 +7,7 @@ export interface ITour extends Document {
   destination: string;
   meetingLocation: string;
   description: string;
+  imageDataUrl: string | null;
   category: TourCategory;
   durationHours: number;
   price: number;
@@ -47,6 +48,11 @@ const TourSchema = new Schema<ITour>(
       required: true,
       trim: true,
       maxlength: 2000
+    },
+    imageDataUrl: {
+      type: String,
+      default: null,
+      validate: (value: string | null) => value === null || TourImageDataUrlSchema.safeParse(value).success
     },
     category: {
       type: String,

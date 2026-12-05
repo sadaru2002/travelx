@@ -3,17 +3,13 @@ import { Link } from 'react-router-dom';
 import { MapPin, Clock3, ArrowUpRight, UsersRound } from 'lucide-react';
 import type { TourDTO } from '@travelx/contracts';
 import { formatCurrency } from '../utils/formatters.js';
-
-const sceneByCategory: Record<TourDTO['category'], string> = {
-  Safari: 'safari', Hiking: 'hiking', Culture: 'culture', 'City Tour': 'city',
-  'Water Activity': 'water', Adventure: 'adventure', Other: 'other'
-};
+import { TourImage } from './TourImage.js';
 
 export const TourCard: React.FC<{ tour: TourDTO }> = ({ tour }) => {
-  const scene = sceneByCategory[tour.category] ?? 'other';
   return (
     <article className="tour-card">
-      <Link to={`/tours/${tour.id}`} className={`tour-card-scene scene-${scene}`} aria-label={`Explore ${tour.title}`}>
+      <Link to={`/tours/${tour.id}`} className="tour-card-scene" aria-label={`Explore ${tour.title}`}>
+        <TourImage tour={tour} className="tour-card-image" loading="lazy" />
         <span className="tour-badge">{tour.category}</span>
         <span className="card-arrow"><ArrowUpRight size={19} /></span>
       </Link>
