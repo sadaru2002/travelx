@@ -1,98 +1,174 @@
-import React, { useState } from 'react';
+﻿import { useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Search, ArrowRight, ShieldCheck, CalendarDays, MapPin, Compass, SlidersHorizontal, X, RefreshCcw, Sparkles } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowRight, MapPin, Search, ShieldCheck } from 'lucide-react';
 import { tourService } from '../services/tourService.js';
 import { TourCard } from '../components/TourCard.js';
 import { EmptyState } from '../components/EmptyState.js';
-import { InlineError } from '../components/InlineError.js';
 import { LoadingSpinner } from '../components/LoadingSpinner.js';
 import { CATEGORIES } from '../utils/constants.js';
 
-export const Home: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [activeQuery, setActiveQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All experiences');
-  const [destination, setDestination] = useState('');
-  const [activeDestination, setActiveDestination] = useState('');
+const categoryLabels: Partial<Record<(typeof CATEGORIES)[number], string>> = {
+  'All experiences': 'All',
+  'City Tour': 'City tours',
+  'Water Activity': 'Water activities'
+};
 
-  const { data, isLoading, isFetching, error, refetch } = useQuery({
-    queryKey: ['tours', activeQuery, selectedCategory, activeDestination],
+const destinations = [
+  { name: 'Ella', title: 'Ella Highlands', photo: 'hiking' },
+  { name: 'Minneriya', title: 'Minneriya National Park', photo: 'safari' },
+  { name: 'Sigiriya', title: 'Sigiriya Rock Fortress', photo: 'culture' }
+];
+
+type Filters = { keyword: string; destination: string };
+const emptyFilters: Filters = { keyword: '', destination: '' };
+
+function TourSearch({ compact = false, filters, onChange, onSubmit }: {
+  compact?: boolean;
+  filters: Filters;
+  onChange: (filters: Filters) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+}) {
+  const prefix = compact ? 'catalog' : 'hero';
+  return (
+    <form className={`landing-search ${compact ? 'landing-search-compact' : ''}`} onSubmit={onSubmit}
+      role="search" aria-label={compact ? 'Refine tour search' : 'Find a tour'}>
+      <div className="landing-search-group">
+        <label htmlFor={`${prefix}-keyword`}>Tour or activity</label>
+        <div className="landing-input">
+          <Search size={19} aria-hidden="true" />
+          <input id={`${prefix}-keyword`} type="search" value={filters.keyword}
+            placeholder={compact ? 'Tour or activity' : 'e.g. Safari, hiking, temple tour'}
+            onChange={(event) => onChange({ ...filters, keyword: event.target.value })} />
+        </div>
+      </div>
+      <div className="landing-search-group">
+        <label htmlFor={`${prefix}-destination`}>Destination</label>
+        <div className="landing-input">
+          <MapPin size={19} aria-hidden="true" />
+          <input id={`${prefix}-destination`} type="search" value={filters.destination}
+            placeholder={compact ? 'Destination' : 'e.g. Colombo, Kandy, Ella'}
+            onChange={(event) => onChange({ ...filters, destination: event.target.value })} />
+        </div>
+      </div>
+      <button type="submit" className="button landing-search-button">
+        {!compact && <Search size={20} aria-hidden="true" />} Search tours
+      </button>
+    </form>
+  );
+}
+
+export function Home() {
+  const [draft, setDraft] = useState(emptyFilters);
+  const [filters, setFilters] = useState(emptyFilters);
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('All experiences');
+
+  const { data, isPending, isError, isFetching, refetch } = useQuery({
+    queryKey: ['tours', filters.keyword, category, filters.destination],
     queryFn: () => tourService.searchTours({
-      q: activeQuery || undefined,
-      destination: activeDestination || undefined,
-      category: selectedCategory
+      q: filters.keyword || undefined,
+      destination: filters.destination || undefined,
+      category
     })
   });
-  const hasFilters = Boolean(activeQuery || activeDestination || selectedCategory !== 'All experiences');
-  const resetFilters = () => {
-    setSearchTerm(''); setActiveQuery(''); setDestination(''); setActiveDestination('');
-    setSelectedCategory('All experiences');
+  const hasFilters = Boolean(filters.keyword || filters.destination || category !== 'All experiences');
+
+  const scrollToCatalog = () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('explore')?.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth' });
   };
-  const search = (event: React.FormEvent) => {
+
+  const search = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setActiveQuery(searchTerm.trim());
-    setActiveDestination(destination.trim());
-    document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setFilters({ keyword: draft.keyword.trim(), destination: draft.destination.trim() });
+    scrollToCatalog();
+  };
+
+  const resetFilters = () => {
+    setDraft(emptyFilters);
+    setFilters(emptyFilters);
+    setCategory('All experiences');
+  };
+
+  const exploreDestination = (destination: string) => {
+    const nextFilters = { keyword: '', destination };
+    setDraft(nextFilters);
+    setFilters(nextFilters);
+    setCategory('All experiences');
+    scrollToCatalog();
   };
 
   return (
     <>
-      <section className="hero">
-        <div className="shell hero-content">
-          <div className="hero-text">
-            <span className="hero-kicker"><Sparkles size={15} /> DISCOVER SRI LANKA, YOUR WAY</span>
-            <h1 className="serif">Go beyond the <em>ordinary.</em></h1>
-            <p>Unforgettable local experiences, thoughtfully planned. Explore tours from independent operators and find your next adventure with confidence.</p>
-            <form className="hero-search" onSubmit={search} role="search" aria-label="Search tours">
-              <div className="hero-field">
-                <Search size={19} aria-hidden="true" />
-                <label className="sr-only" htmlFor="tour-keyword">Search tours</label>
-                <input id="tour-keyword" type="search" placeholder="What would you like to explore?" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-              </div>
-              <div className="hero-field hero-destination">
-                <MapPin size={18} aria-hidden="true" />
-                <label className="sr-only" htmlFor="tour-destination">Destination</label>
-                <input id="tour-destination" placeholder="Destination" value={destination} onChange={(e) => setDestination(e.target.value)} />
-              </div>
-              <button type="submit" className="button button-primary hero-submit"><Search size={17} /> Search</button>
-            </form>
-            <div className="hero-trust"><span><ShieldCheck size={17} /> Approved tour operators</span><span><CalendarDays size={17} /> See available departure dates</span></div>
-          </div>
-          <div className="hero-visual" aria-hidden="true">
-            <div className="hero-visual-scene" />
-            <div className="hero-visual-caption"><span className="hero-visual-marker"><Compass size={18} /></span><div><strong>Your next story starts here</strong><small>Local experiences · Real departures</small></div></div>
-            <span className="hero-visual-spark">EXPLORE MORE</span>
+      <section className="landing-hero" aria-labelledby="landing-title">
+        <div className="shell">
+          <div className="landing-hero-copy">
+            <h1 id="landing-title">Find your next tour</h1>
+            <p>Explore Sri Lanka with independent tour operators.</p>
+            <TourSearch filters={draft} onChange={setDraft} onSubmit={search} />
+            <p className="landing-trust"><ShieldCheck size={20} aria-hidden="true" /> Approved tour operators</p>
           </div>
         </div>
+        <div className="landing-hero-art" aria-hidden="true" />
       </section>
 
-      <section className="shell discovery-section" id="explore">
-        <div className="section-heading">
-          <div><span className="eyebrow">FIND YOUR NEXT EXPERIENCE</span><h2 className="serif">Where will you go next?</h2><p>Browse experiences and choose a departure that works for you.</p></div>
-          <Link to="/about" className="section-about-link">How TravelX works <ArrowRight size={16} /></Link>
+      <section id="explore" className="shell landing-catalog" aria-labelledby="catalog-title">
+        <TourSearch compact filters={draft} onChange={setDraft} onSubmit={search} />
+        <div className="landing-catalog-heading">
+          <h2 id="catalog-title">Browse experiences</h2>
+          {hasFilters && <button type="button" className="landing-text-button" onClick={resetFilters}>Clear filters</button>}
         </div>
-        <div className="filters-heading"><span><SlidersHorizontal size={16} /> Explore by category</span>{hasFilters && <button type="button" className="clear-filters" onClick={resetFilters}><X size={15} /> Clear filters</button>}</div>
-        <div className="category-row" aria-label="Filter by category">
-          {CATEGORIES.map((category) => (
-            <button type="button" key={category} className={`category-chip ${selectedCategory === category ? 'active' : ''}`}
-              aria-pressed={selectedCategory === category} onClick={() => setSelectedCategory(category)}>{category}</button>
+        <div className="landing-categories" role="group" aria-label="Filter by category">
+          {CATEGORIES.map((item) => (
+            <button type="button" key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>
+              {categoryLabels[item] ?? item}
+            </button>
           ))}
         </div>
-        <div className="results-heading">
-          <div><h3>{hasFilters ? 'Search results' : 'All experiences'}</h3><span aria-live="polite">{isLoading ? 'Loading experiences…' : error ? 'Unable to load tours' : `${data?.tours.length ?? 0} experience${data?.tours.length === 1 ? '' : 's'} available`}</span></div>
-          <button type="button" className="refresh-button" onClick={() => void refetch()} disabled={isFetching} aria-label="Refresh tours"><RefreshCcw size={16} className={isFetching ? 'spinning' : ''} /> Refresh</button>
+        <div aria-live="polite" aria-busy={isFetching}>
+          {isPending ? <LoadingSpinner message="Finding experiences…" /> : data?.tours.length ? (
+            <div className="landing-grid">{data.tours.map((tour) => <TourCard key={tour.id} tour={tour} />)}</div>
+          ) : (
+            <>
+              {isError ? (
+                <div className="landing-catalog-status">
+                  <p>Live tours are temporarily unavailable.</p>
+                  <button type="button" className="landing-text-button" onClick={() => void refetch()} disabled={isFetching}>
+                    Try again
+                  </button>
+                </div>
+              ) : (
+                <EmptyState title={hasFilters ? 'No matching experiences' : 'No tours available yet'}
+                  description={hasFilters ? 'Try another search or browse all experiences.' : 'Check back for tours from local operators.'}
+                  actionText={hasFilters ? 'Show all experiences' : undefined} onAction={resetFilters} />
+              )}
+              {!hasFilters && (
+                <div className="landing-destinations">
+                  <h3>Destination inspiration</h3>
+                  <div className="landing-grid">
+                    {destinations.map(({ name, title, photo }) => (
+                      <button key={name} type="button" className="landing-destination" onClick={() => exploreDestination(name)}>
+                        <img src={`/photos/${photo}.jpg`} alt="" loading="lazy" decoding="async" />
+                        <span>{title} <ArrowRight size={17} aria-hidden="true" /></span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </div>
-        {isLoading ? <LoadingSpinner message="Finding great experiences…" /> : error ? (
-          <div className="results-error"><InlineError message={(error as Error).message} /><button className="button button-secondary" onClick={() => void refetch()}>Try again</button></div>
-        ) : data?.tours.length ? (
-          <div className="tour-grid">{data.tours.map((tour) => <TourCard key={tour.id} tour={tour} />)}</div>
-        ) : (
-          <div className="empty-results"><EmptyState title="No matching experiences yet" description="Try another destination or category, or check back when operators publish new tours." /><button className="button button-secondary" onClick={resetFilters}>Show all experiences</button></div>
-        )}
       </section>
 
-      <section className="experience-steps"><div className="shell experience-steps-grid"><div><span className="eyebrow">SIMPLE FROM START TO FINISH</span><h2 className="serif">Less planning. More exploring.</h2></div><div className="experience-step"><span>01</span><strong>Find your experience</strong><p>Search tours and compare options.</p></div><div className="experience-step"><span>02</span><strong>Choose a date</strong><p>See upcoming departures and available seats.</p></div><div className="experience-step"><span>03</span><strong>Request your booking</strong><p>Get updates when the operator confirms.</p></div></div></section>
+      <section className="shell landing-booking" id="booking" aria-labelledby="booking-title">
+        <div className="landing-booking-panel">
+          <h2 id="booking-title">How booking works</h2>
+          <ol>
+            <li><span>Find a tour</span></li>
+            <li><span>Choose a departure</span></li>
+            <li><span>Request seats<small>The operator reviews your request.</small></span></li>
+          </ol>
+        </div>
+      </section>
     </>
   );
-};
+}

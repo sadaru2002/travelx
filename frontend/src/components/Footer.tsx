@@ -1,7 +1,23 @@
 import React from 'react';
 import { Compass } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-export const Footer: React.FC = () => {
+export const Footer: React.FC<{ isLanding: boolean }> = ({ isLanding }) => {
+  if (isLanding) {
+    return (
+      <footer className="footer landing-footer">
+        <div className="shell footer-content">
+          <Link to="/" className="logo" aria-label="TravelX home">Travel<span className="logo-x">X</span></Link>
+          <nav aria-label="Footer navigation">
+            <a href="#explore">Explore tours</a>
+            <Link to="/about">How it works</Link>
+            <a href="/photos/credits.html">Photo credits</a>
+          </nav>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="footer">
       <div className="shell footer-content">

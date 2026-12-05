@@ -9,6 +9,7 @@ export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const isLanding = location.pathname === '/';
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState('');
   useEffect(() => setMenuOpen(false), [location.pathname]);
@@ -22,10 +23,22 @@ export const Navbar: React.FC = () => {
   return (
     <header className="header">
       <div className="shell header-content">
-        <Link to="/" className="logo" aria-label="TravelX home"><span className="logo-symbol"><Compass size={23} /></span><span>travel<span className="logo-x">x</span></span></Link>
+        <Link to="/" className="logo" aria-label="TravelX home">
+          {isLanding ? <span>Travel<span className="logo-x">X</span></span> :
+            <><span className="logo-symbol"><Compass size={23} /></span><span>travel<span className="logo-x">x</span></span></>}
+        </Link>
         <nav className={`nav-links ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation" id="mobile-navigation">
-          <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Explore tours</NavLink>
-          <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>How it works</NavLink>
+          {isLanding ? (
+            <>
+              <a href="#explore" className="nav-link" onClick={() => setMenuOpen(false)}>Explore tours</a>
+              <a href="#booking" className="nav-link" onClick={() => setMenuOpen(false)}>How it works</a>
+            </>
+          ) : (
+            <>
+              <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Explore tours</NavLink>
+              <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>How it works</NavLink>
+            </>
+          )}
           {user && <NavLink to="/dashboard" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>My dashboard</NavLink>}
           {user ? <button className="nav-mobile-logout" onClick={handleLogout} type="button">Sign out</button> : <div className="nav-mobile-auth"><Link to="/login" className="button button-secondary">Sign in</Link><Link to="/register" className="button button-primary">Get started</Link></div>}
         </nav>
